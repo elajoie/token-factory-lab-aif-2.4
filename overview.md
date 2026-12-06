@@ -16,7 +16,7 @@ the lab workloads are yours to deploy, configure, and evaluate.
 | --- | --- |
 | Duration | 90–105 minutes |
 | Level | Intermediate (Kubernetes, Helm, `kubectl`, `curl`, Git) |
-| Environment | NVIDIA LaunchPad: SLES 16.0, single RKE2 node, 2 × NVIDIA L40S 48 GB (PCIe, no NVLink, no MIG) |
+| Environment | NVIDIA LaunchPad: SLES 16.1, single RKE2 node, 2 × NVIDIA L40S 48 GB (PCIe, no NVLink, no MIG) |
 | Platform | SUSE AI Factory operator 2.4.x, Rancher Prime, NVIDIA GPU Operator |
 | Software | NVIDIA Dynamo 1.7.0 (`dynamo-platform-enterprise` chart, `vllm-runtime` image), LiteLLM 1.81.13 (SUSE image), Qwen3-8B (BF16, about 16 GB) |
 | GPUs used | 2: GPU 0 runs prefill, GPU 1 runs decode |
@@ -110,91 +110,3 @@ Rancher Prime registration also uses a separate subscription code.
 When you rotate your Application Collection token, update both Secrets and any
 workload Registry Secrets. Before sharing this environment, remove your Secrets
 and revoke the token in Application Collection.
-
----
-
-
-<!-- BEGIN SHARED AGENT CLI GUIDE -->
-
-## Build with AI Coding Agents
-
-Codex CLI and Claude Code are preinstalled in this environment. Open a terminal in Code Server or the System Console, choose a project, and use either agent to inspect code, make focused changes, and run the tools available on the system.
-
-![Workflow: open a terminal, choose a project, start an agent, review changes, and run tests](_images/agent-cli-workflow.svg)
-
-### 1. Verify the CLIs
-
-```bash
-codex --version
-claude --version
-```
-
-### 2. Start from a project directory
-
-```bash
-cd /path/to/your/project
-git status --short
-
-# Start either interactive agent
-codex
-# or
-claude
-```
-
-The first launch may ask you to authenticate. Follow the on-screen sign-in flow for your own account. Never paste an API key, password, token, or other secret into an agent prompt.
-
-Start with a read-only orientation prompt:
-
-```text
-Inspect this repository. Explain its structure and identify the build and test commands. Do not edit anything yet.
-```
-
-When you are ready to make a change, give the agent a bounded goal and an explicit verification request:
-
-```text
-Implement <describe the change>. Keep the change focused, run the relevant tests, and summarize every file changed and anything you could not verify.
-```
-
-### 3. Review before you finish
-
-```bash
-git status --short
-git diff --check
-git diff
-```
-
-Both agents can edit files and run commands on your behalf. Review the proposed commands, inspect the final diff, and confirm the test results before committing or sharing the work.
-
-For additional options, see the [Codex CLI documentation](https://developers.openai.com/codex/cli) and [Claude Code documentation](https://docs.anthropic.com/en/docs/claude-code/getting-started).
-
-<!-- END SHARED AGENT CLI GUIDE -->
-
-## Continue to the lab
-
-Open [Plan and verify](01-plan.md) for the platform checks and architecture.
-Keep the System Console and Rancher open as you work through the lab.
-
-## First checks
-
-Open the System Console or SSH to the GPU node and run:
-
-```bash
-nvidia-smi
-kubectl get nodes
-kubectl get pods -A
-```
-
-The `nvidia` account has administrator access to this disposable Kubernetes
-RKE2 cluster. Treat Kubernetes Secrets as readable by anyone with root access
-to this node.
-
-## About this environment
-
-The GPU nodes run SUSE Linux Enterprise Server 16.0, the NVIDIA driver, RKE2,
-and NVIDIA GPU Operator. AI Factory adds cert-manager and Rancher Prime. The
-first node runs the Kubernetes server; additional nodes join it as agents.
-
-For shared storage, choose the `nfs-client` StorageClass. Check available
-classes with `kubectl get storageclass`. Bundled inference blueprints that used
-`local-path` are adapted to this shared class; custom blueprints keep their own
-storage choice. The NFS server's system disk is not replicated.

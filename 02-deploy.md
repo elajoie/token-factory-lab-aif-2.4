@@ -96,28 +96,6 @@ When you are done, the section looks like this:
 
 ![SUSE AI Factory Settings, Rancher API Access: Authorized, Rancher API URL https://rancher.cattle-system.svc, CA Bundle Secret None, Skip TLS verification ticked, Test shows Authenticated](assets/rancher-api-access.png)
 
-If the button fails, set the token by hand. Create an API key in Rancher under **Account & API Keys** (format `token-xxxxx:yyyyy`), then:
-
-```bash
-AIF_NS=$(kubectl get settings.ai-factory.suse.com -A -o jsonpath='{.items[0].metadata.namespace}')
-kubectl -n $AIF_NS create secret generic rancher-api-token \
-  --from-literal=token='token-xxxxx:yyyyy'
-kubectl -n $AIF_NS patch settings.ai-factory.suse.com settings --type merge \
-  -p '{"spec":{"rancherCatalog":{"tokenSecretRef":{"name":"rancher-api-token","key":"token"}}}}'
-```
-
-The operator picks up the change without a restart.
-
-### Check the repository and the chart
-
-Check that Rancher has indexed the repository with `kubectl get clusterrepo launchpad-labs -o yaml` and look for errors under `status`. Charts from Git-backed repositories do not appear under Apps › Charts; only a blueprint can deploy them.
-
-Optionally, check that the chart renders in both modes (needs `helm` on the server or your laptop):
-
-```bash
-helm template t ~/lab1/charts/dynamo-token-factory-graph | head -40
-helm template t ~/lab1/charts/dynamo-token-factory-graph --set mode=agg | grep -A3 'name: worker'
-```
 
 **Checkpoint:** the ClusterRepo shows no error, and **Rancher API Access shows Authorized**.
 

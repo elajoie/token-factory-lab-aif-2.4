@@ -4,7 +4,7 @@ Token factories serve many requests with the same long prefix: a system prompt, 
 
 ## Run the same load twice
 
-Save this script as `~/lab1/``ttft.py`. It sends 64 streaming requests, 16 at a time, with a system prompt of about 1,200 tokens, and reports TTFT. In `unique` mode each prompt starts with a random session id, which defeats the cache. In `shared` mode every prompt starts identically.
+Save this script as `~/lab1/ttft.py`. It sends 64 streaming requests, 16 at a time, with a system prompt of about 1,200 tokens, and reports TTFT. In `unique` mode each prompt starts with a random session id, which defeats the cache. In `shared` mode every prompt starts identically.
 
 ```python
 import json, os, sys, time, uuid, statistics, urllib.request
